@@ -1,0 +1,58 @@
+%% ============================================================================
+%% System Architecture — Loan Default Prediction
+%% ML components are highlighted (orange); non-ML components are blue.
+%% ============================================================================
+flowchart TB
+    subgraph CLIENT["Presentation / Client Layer (non-ML)"]
+        UI["Loan Officer Web Portal<br/>/ Applicant Form"]
+        BATCH["Batch Upload<br/>(nightly loan book CSV)"]
+    end
+
+    subgraph GATEWAY["API / Service Layer (non-ML)"]
+        API["REST API Gateway<br/>+ AuthN/AuthZ"]
+        RULES["Business Rules Engine<br/>(policy / eligibility checks)"]
+        ORCH["Scoring Orchestrator"]
+    end
+
+    subgraph MLZONE["ML Serving & Training (ML)"]
+        PRE["Preprocessing Pipeline<br/>(impute · scale · encode)"]
+        INFER["Inference Service<br/>(RandomForest scorer)"]
+        TRAIN["Training Pipeline<br/>(pipe-and-filter)"]
+        REGISTRY["Model Registry<br/>(versioned artifact + metadata)"]
+    end
+
+    subgraph DATA["Data & Storage Layer (non-ML)"]
+        RAW[("Raw Application Store")]
+        FEAT[("Feature Store")]
+        DECISIONDB[("Decision / Audit DB")]
+    end
+
+    subgraph OPS["MLOps / Cross-cutting (non-ML)"]
+        MON["Monitoring &amp; Drift Detection"]
+        LOG["Logging &amp; Audit Trail"]
+        RETRAIN["Retraining Trigger<br/>(feedback loop)"]
+    end
+
+    UI --> API
+    BATCH --> API
+    API --> RULES --> ORCH
+    ORCH --> PRE --> INFER
+    INFER --> REGISTRY
+    INFER --> DECISIONDB
+    ORCH --> DECISIONDB
+    RAW --> FEAT --> PRE
+    RAW --> TRAIN --> REGISTRY
+    FEAT --> TRAIN
+    INFER --> MON
+    ORCH --> LOG
+    DECISIONDB --> MON
+    MON --> RETRAIN --> TRAIN
+    DECISIONDB -. repayment outcomes .-> RAW
+
+    classDef ml fill:#ffe0b2,stroke:#e65100,stroke-width:2px,color:#000;
+    classDef nonml fill:#bbdefb,stroke:#0d47a1,stroke-width:1px,color:#000;
+    classDef store fill:#c8e6c9,stroke:#1b5e20,stroke-width:1px,color:#000;
+
+    class PRE,INFER,TRAIN,REGISTRY ml;
+    class UI,BATCH,API,RULES,ORCH,MON,LOG,RETRAIN nonml;
+    class RAW,FEAT,DECISIONDB store;

@@ -1,0 +1,57 @@
+%% ============================================================================
+%% GR4ML — BUSINESS VIEW  (Loan Default Prediction)
+%% Maps Stakeholders -> Strategic Goals -> Decisions -> Business Questions -> Indicators
+%% Legend: [ ] Stakeholder  (( )) Goal  {{ }} Decision  [/ /] Question  ([ ]) Indicator
+%% ============================================================================
+flowchart LR
+    %% Stakeholders
+    S1["Stakeholder:<br/>Chief Risk Officer"]
+    S2["Stakeholder:<br/>Loan Officer"]
+    S3["Stakeholder:<br/>Compliance / Regulator"]
+
+    %% Strategic Goals
+    G1(("Goal: Reduce credit<br/>loss from defaults"))
+    G2(("Goal: Faster, consistent<br/>loan decisions"))
+    G3(("Goal: Fair &amp; auditable<br/>lending decisions"))
+
+    %% Decisions
+    D1{{"Decision: Approve, review<br/>or reject application"}}
+    D2{{"Decision: Set risk-based<br/>interest rate / limit"}}
+
+    %% Business Questions
+    Q1[/"Q: How likely is this<br/>applicant to default?"/]
+    Q2[/"Q: Which segments drive<br/>portfolio losses?"/]
+    Q3[/"Q: Are decisions consistent<br/>across protected groups?"/]
+
+    %% Indicators (KPIs)
+    I1(["KPI: Portfolio default rate"])
+    I2(["KPI: Approval turnaround time"])
+    I3(["KPI: Model ROC-AUC / KS"])
+    I4(["KPI: Approval-rate parity<br/>across groups"])
+
+    S1 --> G1
+    S2 --> G2
+    S3 --> G3
+    G1 --> D1
+    G2 --> D1
+    G1 --> D2
+    D1 --> Q1
+    D2 --> Q1
+    G1 --> Q2
+    G3 --> Q3
+    Q1 --> I1
+    Q1 --> I3
+    D1 --> I2
+    Q2 --> I1
+    Q3 --> I4
+
+    classDef stake fill:#e1bee7,stroke:#4a148c,color:#000;
+    classDef goal fill:#bbdefb,stroke:#0d47a1,color:#000;
+    classDef dec fill:#ffe0b2,stroke:#e65100,color:#000;
+    classDef ques fill:#fff9c4,stroke:#f57f17,color:#000;
+    classDef kpi fill:#c8e6c9,stroke:#1b5e20,color:#000;
+    class S1,S2,S3 stake;
+    class G1,G2,G3 goal;
+    class D1,D2 dec;
+    class Q1,Q2,Q3 ques;
+    class I1,I2,I3,I4 kpi;

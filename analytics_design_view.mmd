@@ -1,0 +1,55 @@
+%% ============================================================================
+%% GR4ML — ANALYTICS DESIGN VIEW  (Loan Default Prediction)
+%% Business Question -> Analytics Question -> Analytics Task -> Model/Algorithm
+%%                    -> Evaluation Metric -> Trade-offs
+%% ============================================================================
+flowchart TB
+    BQ[/"Business Question:<br/>How likely is this applicant to default?"/]
+
+    AQ["Analytics Question:<br/>Estimate P(default | applicant features)"]
+
+    subgraph TASK["Analytics Task"]
+        T1["Task type: Supervised<br/>Binary Classification"]
+        T2["Target: default (0/1)"]
+    end
+
+    subgraph MODELS["Candidate Models"]
+        M1["Logistic Regression<br/>(baseline · explainable)"]
+        M2["Random Forest<br/>(chosen · non-linear)"]
+        M3["Gradient Boosting<br/>(alternative)"]
+    end
+
+    subgraph METRICS["Evaluation Metrics"]
+        E1["ROC-AUC (primary)"]
+        E2["KS statistic"]
+        E3["Recall on defaulters"]
+        E4["Precision / F1"]
+    end
+
+    subgraph TRADE["Design Trade-offs"]
+        TR1["Recall vs Precision<br/>(catch defaults vs false alarms)"]
+        TR2["Accuracy vs Explainability<br/>(regulatory need)"]
+        TR3["Class imbalance handling<br/>(class_weight = balanced)"]
+    end
+
+    DECISION["Chosen design:<br/>RandomForest + balanced weights,<br/>threshold tuned for recall,<br/>importances for explainability"]
+
+    BQ --> AQ --> TASK
+    TASK --> MODELS
+    MODELS --> METRICS
+    METRICS --> TRADE
+    TRADE --> DECISION
+    M2 -. selected .-> DECISION
+
+    classDef q fill:#fff9c4,stroke:#f57f17,color:#000;
+    classDef task fill:#ffe0b2,stroke:#e65100,color:#000;
+    classDef model fill:#bbdefb,stroke:#0d47a1,color:#000;
+    classDef metric fill:#c8e6c9,stroke:#1b5e20,color:#000;
+    classDef trade fill:#f8bbd0,stroke:#880e4f,color:#000;
+    classDef decision fill:#d1c4e9,stroke:#311b92,color:#000;
+    class BQ,AQ q;
+    class T1,T2 task;
+    class M1,M2,M3 model;
+    class E1,E2,E3,E4 metric;
+    class TR1,TR2,TR3 trade;
+    class DECISION decision;

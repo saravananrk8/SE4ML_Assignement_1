@@ -1,0 +1,61 @@
+%% ============================================================================
+%% GR4ML — DATA PREPARATION VIEW  (Loan Default Prediction)
+%% Data Sources -> Entities -> Cleaning -> Transformation -> Features -> Analytics-Ready Dataset
+%% ============================================================================
+flowchart LR
+    subgraph SOURCES["Data Sources"]
+        SRC1["Loan Origination System<br/>(applications)"]
+        SRC2["Credit Bureau Feed<br/>(scores, delinquencies)"]
+        SRC3["Core Banking / Ledger<br/>(income, repayments)"]
+    end
+
+    subgraph ENTITIES["Entities / Attributes"]
+        EN1["Applicant<br/>age, income, employment"]
+        EN2["Loan<br/>amount, term, rate, purpose"]
+        EN3["Credit Profile<br/>score, DTI, accounts, delinquencies"]
+    end
+
+    subgraph CLEAN["Cleaning &amp; Quality"]
+        C1["Missing value imputation<br/>(median / most-frequent)"]
+        C2["Range &amp; type validation"]
+        C3["De-duplication"]
+    end
+
+    subgraph TRANSFORM["Transformation"]
+        TF1["Standard scaling<br/>(numeric)"]
+        TF2["One-hot encoding<br/>(categorical)"]
+        TF3["Train/test stratified split"]
+    end
+
+    subgraph FEATURES["Engineered Features"]
+        F1["debt_to_income"]
+        F2["credit_history_length"]
+        F3["interest_rate, loan_amount"]
+        F4["num_delinquencies"]
+    end
+
+    READY[("Analytics-Ready<br/>Feature Matrix")]
+
+    SRC1 --> EN1
+    SRC1 --> EN2
+    SRC2 --> EN3
+    SRC3 --> EN1
+    EN1 --> CLEAN
+    EN2 --> CLEAN
+    EN3 --> CLEAN
+    CLEAN --> TRANSFORM
+    TRANSFORM --> FEATURES
+    FEATURES --> READY
+
+    classDef src fill:#bbdefb,stroke:#0d47a1,color:#000;
+    classDef ent fill:#e1bee7,stroke:#4a148c,color:#000;
+    classDef clean fill:#ffe0b2,stroke:#e65100,color:#000;
+    classDef trans fill:#fff9c4,stroke:#f57f17,color:#000;
+    classDef feat fill:#c8e6c9,stroke:#1b5e20,color:#000;
+    classDef ready fill:#d1c4e9,stroke:#311b92,color:#000;
+    class SRC1,SRC2,SRC3 src;
+    class EN1,EN2,EN3 ent;
+    class C1,C2,C3 clean;
+    class TF1,TF2,TF3 trans;
+    class F1,F2,F3,F4 feat;
+    class READY ready;
